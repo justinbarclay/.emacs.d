@@ -1653,7 +1653,7 @@ parses its input."
    '((file (styles basic ; For `tramp' hostname completion with `vertico'
                    partial-completion
                    orderless))))
-  (orderless-component-separator 'orderless-escapable-split-on-space)
+  (orderless-component-separator #'orderless-escapable-split)
 
   (orderless-matching-styles
    '(orderless-literal
