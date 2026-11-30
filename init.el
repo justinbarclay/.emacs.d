@@ -1194,7 +1194,16 @@ Overrides the upstream version, which spawned git on every redisplay."
   :hook (after-init . global-auto-revert-mode))
 
 (use-package projectile
-  :hook (after-init . projectile-mode)
+  :hook
+  ((after-init . projectile-mode)
+   ;; Workaround for an upstream bug: when native-comp JIT late-loads a fresh
+   ;; projectile .eln, it reinstates the self-calling `projectile-dispatch' stub
+   ;; over the real transient menu, causing infinite recursion. Re-define the
+   ;; menu once async compilation finishes. Remove once fixed upstream.
+   (native-comp-async-all-done
+    . (lambda ()
+        (when (and (featurep 'transient) (fboundp 'projectile--dispatch-define))
+          (projectile--dispatch-define)))))
   :commands
   (projectile-find-file projectile-switch-project projectile-ripgrep)
   :bind ("C-c p" . projectile-dispatch)
